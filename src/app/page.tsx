@@ -1,40 +1,27 @@
-import Link from "next/link";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
+import Container from "@mui/material/Container";
+import { redirect } from "next/navigation";
 
+import { EventsView } from "~/components/events/events-view";
+import { AppHeader } from "~/components/layout/app-header";
 import { auth } from "~/server/auth";
+import { api, HydrateClient } from "~/trpc/server";
 
-export default async function Home() {
+export default async function HomePage() {
   const session = await auth();
+  if (!session) redirect("/login");
+
+  void api.event.list.prefetch({ search: "", importance: [] });
 
   return (
-    <Box
-      sx={{
-        p: 4,
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-        alignItems: "flex-start",
-      }}
-    >
-      <Typography variant="h4">Event Planner</Typography>
-
-      {session ? (
-        <Typography>
-          Signed in as {session.user.name ?? session.user.email}
-        </Typography>
-      ) : (
-        <Typography>You are not signed in</Typography>
-      )}
-
-      <Button
-        variant="contained"
-        component={Link}
-        href={session ? "/api/auth/signout" : "/api/auth/signin"}
-      >
-        {session ? "Sign out" : "Sign in"}
-      </Button>
-    </Box>
+    <HydrateClient>
+      <AppHeader
+        name={session.user.name}
+        email={session.user.email}
+        image={session.user.image}
+      />
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <EventsView />
+      </Container>
+    </HydrateClient>
   );
 }
