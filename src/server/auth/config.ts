@@ -18,6 +18,10 @@ declare module "next-auth" {
 export const authConfig = {
   session: { strategy: "jwt" },
 
+  pages: {
+    signIn: "/login",
+  },
+
   adapter: PrismaAdapter(db),
 
   providers: [
