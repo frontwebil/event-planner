@@ -10,6 +10,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { addHours, startOfHour } from "date-fns";
 import { useForm } from "react-hook-form";
 
+import { useNotify } from "~/components/providers/notification-provider";
 import { eventFormSchema, type EventFormInput } from "~/lib/validators/events";
 import { api } from "~/trpc/react";
 import { EventFormFields } from "./event-form-fields";
@@ -21,6 +22,7 @@ type Props = {
 
 export function CreateEventDialog({ defaultDate, onClose }: Props) {
   const utils = api.useUtils();
+  const notify = useNotify();
 
   const { control, handleSubmit } = useForm<EventFormInput>({
     resolver: zodResolver(eventFormSchema),
@@ -35,6 +37,7 @@ export function CreateEventDialog({ defaultDate, onClose }: Props) {
   const createEvent = api.event.create.useMutation({
     onSuccess: async () => {
       await utils.event.list.invalidate();
+      notify("Event created");
       onClose();
     },
   });

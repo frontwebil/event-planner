@@ -148,6 +148,10 @@ export function EventsView() {
         <EditEventDialog
           event={eventToEdit}
           onClose={() => setEventToEdit(null)}
+          onDelete={(event) => {
+            setEventToEdit(null);
+            setEventToDelete(event);
+          }}
         />
       )}
 

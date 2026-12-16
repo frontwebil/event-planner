@@ -7,6 +7,7 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
+import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import {
@@ -44,8 +45,48 @@ const EVENT_COLORS: Record<Importance, { bgcolor: string; color: string }> = {
 
 const toDayKey = (date: Date) => format(date, "yyyy-MM-dd");
 
+type DayPopover = {
+  anchor: HTMLElement;
+  day: Date;
+  events: EventItem[];
+};
+
+function EventChip({
+  event,
+  onClick,
+}: {
+  event: EventItem;
+  onClick: (event: EventItem) => void;
+}) {
+  return (
+    <ButtonBase
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(event);
+      }}
+      sx={{
+        ...EVENT_COLORS[event.importance],
+        display: "block",
+        width: "100%",
+        px: 0.75,
+        py: 0.25,
+        borderRadius: 1,
+        fontSize: 12,
+        lineHeight: 1.4,
+        textAlign: "left",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+      }}
+    >
+      {format(event.date, "HH:mm")} {event.title}
+    </ButtonBase>
+  );
+}
+
 export function EventCalendar({ events, onDayClick, onEventClick }: Props) {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [dayPopover, setDayPopover] = useState<DayPopover | null>(null);
 
   const days = useMemo(
     () =>
@@ -164,44 +205,68 @@ export function EventCalendar({ events, onDayClick, onEventClick }: Props) {
 
               <Stack spacing={0.5}>
                 {dayEvents.slice(0, MAX_VISIBLE_EVENTS).map((event) => (
-                  <ButtonBase
+                  <EventChip
                     key={event.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEventClick(event);
-                    }}
-                    sx={{
-                      ...EVENT_COLORS[event.importance],
-                      display: "block",
-                      width: "100%",
-                      px: 0.75,
-                      py: 0.25,
-                      borderRadius: 1,
-                      fontSize: 12,
-                      lineHeight: 1.4,
-                      textAlign: "left",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {format(event.date, "HH:mm")} {event.title}
-                  </ButtonBase>
+                    event={event}
+                    onClick={onEventClick}
+                  />
                 ))}
                 {hiddenCount > 0 && (
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ px: 0.75 }}
+                  <ButtonBase
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDayPopover({
+                        anchor: e.currentTarget,
+                        day,
+                        events: dayEvents,
+                      });
+                    }}
+                    sx={{
+                      justifyContent: "flex-start",
+                      px: 0.75,
+                      borderRadius: 1,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: "text.secondary",
+                      "&:hover": { color: "primary.main" },
+                    }}
                   >
                     +{hiddenCount} more
-                  </Typography>
+                  </ButtonBase>
                 )}
               </Stack>
             </Box>
           );
         })}
       </Box>
+
+      <Popover
+        open={dayPopover !== null}
+        anchorEl={dayPopover?.anchor}
+        onClose={() => setDayPopover(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+      >
+        {dayPopover && (
+          <Box sx={{ p: 1.5, width: 240 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
+              {format(dayPopover.day, "EEEE, d MMMM")}
+            </Typography>
+            <Stack spacing={0.5}>
+              {dayPopover.events.map((event) => (
+                <EventChip
+                  key={event.id}
+                  event={event}
+                  onClick={(selected) => {
+                    setDayPopover(null);
+                    onEventClick(selected);
+                  }}
+                />
+              ))}
+            </Stack>
+          </Box>
+        )}
+      </Popover>
     </Paper>
   );
 }

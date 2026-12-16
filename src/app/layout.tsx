@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 
+import { NotificationProvider } from "~/components/providers/notification-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 import theme from "~/theme";
 
@@ -27,7 +28,9 @@ export default function RootLayout({
         <AppRouterCacheProvider>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <TRPCReactProvider>{children}</TRPCReactProvider>
+            <TRPCReactProvider>
+              <NotificationProvider>{children}</NotificationProvider>
+            </TRPCReactProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>

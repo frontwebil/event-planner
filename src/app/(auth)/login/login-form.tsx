@@ -14,13 +14,26 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { GoogleButton } from "~/app/components/auth/google-button";
+import { PasswordField } from "~/app/components/auth/password-field";
 
 import { loginSchema, type LoginInput } from "~/lib/validators/auth";
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  OAuthAccountNotLinked:
+    "This email is already registered with a password. Sign in with your email and password instead.",
+};
+
+const getOAuthErrorMessage = (code?: string) => {
+  if (!code) return null;
+  return (
+    OAUTH_ERROR_MESSAGES[code] ?? "Google sign-in failed. Please try again."
+  );
+};
 
 export function LoginForm({ oauthError }: { oauthError?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(
-    oauthError ? "Google sign-in failed. Please try again." : null,
+    getOAuthErrorMessage(oauthError),
   );
 
   const {
@@ -80,9 +93,8 @@ export function LoginForm({ oauthError }: { oauthError?: string }) {
           error={!!errors.email}
           helperText={errors.email?.message}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
           autoComplete="current-password"
           fullWidth
           {...register("password")}

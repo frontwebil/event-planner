@@ -25,9 +25,7 @@ export const authConfig = {
   adapter: PrismaAdapter(db),
 
   providers: [
-    Google({
-      allowDangerousEmailAccountLinking: true,
-    }),
+    Google,
 
     Credentials({
       credentials: {

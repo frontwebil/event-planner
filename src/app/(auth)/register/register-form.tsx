@@ -13,6 +13,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { GoogleButton } from "~/app/components/auth/google-button";
+import { PasswordField } from "~/app/components/auth/password-field";
 
 import { registerSchema, type RegisterInput } from "~/lib/validators/auth";
 import { api } from "~/trpc/react";
@@ -86,9 +87,8 @@ export function RegisterForm() {
           error={!!errors.email}
           helperText={errors.email?.message}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
           autoComplete="new-password"
           fullWidth
           {...register("password")}

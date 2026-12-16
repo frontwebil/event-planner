@@ -8,6 +8,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 
+import { useNotify } from "~/components/providers/notification-provider";
 import { api } from "~/trpc/react";
 import { type EventItem } from "./types";
 
@@ -18,10 +19,12 @@ type Props = {
 
 export function DeleteEventDialog({ event, onClose }: Props) {
   const utils = api.useUtils();
+  const notify = useNotify();
 
   const deleteEvent = api.event.delete.useMutation({
     onSuccess: async () => {
       await utils.event.list.invalidate();
+      notify("Event deleted");
       onClose();
     },
   });
