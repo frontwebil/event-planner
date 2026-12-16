@@ -1,7 +1,9 @@
 "use client";
 
 import AddIcon from "@mui/icons-material/Add";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import SearchIcon from "@mui/icons-material/Search";
+import ViewListOutlinedIcon from "@mui/icons-material/ViewListOutlined";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -21,12 +23,15 @@ import { api } from "~/trpc/react";
 import { CreateEventDialog } from "./create-event-dialog";
 import { DeleteEventDialog } from "./delete-event-dialog";
 import { EditEventDialog } from "./edit-event-dialog";
+import { EventCalendar } from "./event-calendar";
 import { EventList } from "./event-list";
 import { type EventItem } from "./types";
 
 type CreateDialogState = { defaultDate?: Date } | null;
+type View = "list" | "calendar";
 
 export function EventsView() {
+  const [view, setView] = useState<View>("list");
   const [search, setSearch] = useState("");
   const [importance, setImportance] = useState<Importance[]>([]);
   const [createDialog, setCreateDialog] = useState<CreateDialogState>(null);
@@ -82,6 +87,23 @@ export function EventsView() {
           ))}
         </ToggleButtonGroup>
 
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          value={view}
+          onChange={(_, value: View | null) => {
+            if (value) setView(value);
+          }}
+          aria-label="View"
+        >
+          <ToggleButton value="list" aria-label="List view">
+            <ViewListOutlinedIcon fontSize="small" />
+          </ToggleButton>
+          <ToggleButton value="calendar" aria-label="Calendar view">
+            <CalendarMonthOutlinedIcon fontSize="small" />
+          </ToggleButton>
+        </ToggleButtonGroup>
+
         <Button
           variant="contained"
           startIcon={<AddIcon />}
@@ -99,11 +121,19 @@ export function EventsView() {
         </Box>
       ) : (
         <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: "opacity 150ms" }}>
-          <EventList
-            events={events}
-            onEdit={setEventToEdit}
-            onDelete={setEventToDelete}
-          />
+          {view === "list" ? (
+            <EventList
+              events={events}
+              onEdit={setEventToEdit}
+              onDelete={setEventToDelete}
+            />
+          ) : (
+            <EventCalendar
+              events={events}
+              onDayClick={(date) => setCreateDialog({ defaultDate: date })}
+              onEventClick={setEventToEdit}
+            />
+          )}
         </Box>
       )}
 
